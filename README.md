@@ -123,7 +123,8 @@ build/src/captionear
 ```
 
 To make the `.deb` and the AppImage, which needs only Docker, run `packaging/build-packages.sh`. GitHub
-does the same for every change, and for a tag such as `v0.1.0` it also prepares a release.
+does the same for every change, and for a tag such as `v0.1.0` it also prepares a release, with the text
+from the [changelog](CHANGELOG.md).
 
 ## Contributing
 
