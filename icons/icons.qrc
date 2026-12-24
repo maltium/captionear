@@ -1,0 +1,23 @@
+<RCC><qresource prefix="/icons">
+  <file>captionear-128.png</file>
+  <file>captionear-16.png</file>
+  <file>captionear-22.png</file>
+  <file>captionear-24.png</file>
+  <file>captionear-256.png</file>
+  <file>captionear-32.png</file>
+  <file>captionear-48.png</file>
+  <file>captionear-64.png</file>
+  <file>captionear-off-symbolic-16.png</file>
+  <file>captionear-off-symbolic-22.png</file>
+  <file>captionear-off-symbolic-24.png</file>
+  <file>captionear-off-symbolic-32.png</file>
+  <file>captionear-off-symbolic-48.png</file>
+  <file>captionear-off-symbolic.svg</file>
+  <file>captionear.svg</file>
+  <file>captionear-symbolic-16.png</file>
+  <file>captionear-symbolic-22.png</file>
+  <file>captionear-symbolic-24.png</file>
+  <file>captionear-symbolic-32.png</file>
+  <file>captionear-symbolic-48.png</file>
+  <file>captionear-symbolic.svg</file>
+</qresource></RCC>

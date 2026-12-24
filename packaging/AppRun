@@ -1,0 +1,14 @@
+#!/bin/sh
+# Says so if something the system should provide is missing, because a program
+# opened with a double click would otherwise just not appear.
+here=$(dirname "$(readlink -f "$0")")
+app="$here/usr/bin/captionear"
+missing=$(ldd "$app" "$here/usr/plugins/platforms/libqxcb.so" 2>/dev/null | awk '/not found/ {print $1}' | sort -u | tr '\n' ' ')
+if [ -n "$missing" ]; then
+    text="Captionear can't start because this system lacks: $missing
+It needs PipeWire, a Vulkan graphics driver and X11 (or XWayland)."
+    echo "$text" >&2
+    zenity --error --title=Captionear --text="$text" 2>/dev/null || kdialog --error "$text" 2>/dev/null || xmessage "$text" 2>/dev/null
+    exit 1
+fi
+exec "$app" "$@"

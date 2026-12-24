@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Captionear
+Comment=Live subtitles for whatever your PC is playing
+Exec=captionear
+Icon=captionear
+Terminal=false
+Categories=AudioVideo;Audio;
+Keywords=subtitles;captions;transcribe;translate;accessibility;
+StartupWMClass=captionear

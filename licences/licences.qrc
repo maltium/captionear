@@ -1,0 +1,9 @@
+<RCC><qresource prefix="/licences">
+  <file alias="captionear.txt">../LICENSE</file>
+  <file>ggml.txt</file>
+  <file>llamafile.txt</file>
+  <file>yarn.txt</file>
+  <file>shaderc.txt</file>
+  <file>lgpl-3.txt</file>
+  <file>gpl-3.txt</file>
+</qresource></RCC>
