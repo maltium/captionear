@@ -30,14 +30,18 @@ and translation both run on your own computer, so no audio is uploaded or saved.
 ## Get started
 
 1. Download one of these from the latest release:
+   - **Windows 10 or 11:** `Captionear-*-x64-setup.exe`, or the `.zip` to run it without installing.
+     Windows may warn that it doesn't know the publisher, as the files aren't signed: choose **More info**
+     and then **Run anyway**
    - **Debian 12, Ubuntu 24.04, Linux Mint 22 or newer:** the `.deb`. Open it to install it, or run
      `sudo apt install ./captionear_*_amd64.deb`
-   - **Others:** the AppImage. Make it executable with `chmod +x Captionear-*.AppImage`
+   - **Other Linux:** the AppImage. Make it executable with `chmod +x Captionear-*.AppImage`
 2. Open Captionear and press **Download** to get its models.
 3. Play something. **Ctrl+Alt+C** shows or hides the subtitles.
 
-For now you need 64-bit Linux with PipeWire and X11, such as Linux Mint 22, and preferably a
-graphics card with a Vulkan driver. The processor has to support AVX2, as nearly all since about 2013 do.
+You need 64-bit Windows 10 (version 2004 or later) or Windows 11, or 64-bit Linux with PipeWire and X11,
+such as Linux Mint 22. Preferably also a graphics card with a Vulkan driver, which the usual drivers for
+Windows include. The processor has to support AVX2, as nearly all since about 2013 do.
 
 The app suggests models that suit your PC. You can switch at any time.
 
@@ -77,7 +81,7 @@ Open them with **⋯** on the bar, or from the tray icon. **Translate** has its 
 
 ## How it works
 
-1. PipeWire passes on the sound of the app you chose.
+1. PipeWire, or Windows itself, passes on the sound of the app you chose.
 2. A small model finds the parts where someone is speaking.
 3. [Whisper](https://github.com/openai/whisper) turns them into text, again and again as the sentence grows.
 4. Hy-MT3 translates the text, if you asked for that.
@@ -98,11 +102,15 @@ desktop processor.
 
 **Does it work with AMD or Intel graphics?** It should, but only NVIDIA has been tested.
 
+**Why doesn't it hear my microphone on Windows?** Check that **Let desktop apps access your microphone**
+is on, in Windows' settings under **Privacy & security > Microphone**. Other sound doesn't need that.
+
 **Does it work on Wayland?** That's untested. The built-in shortcut won't work there; set one
 in your desktop's settings that runs the app with `--toggle`.
 
-**Where does it keep things?** Settings are in `~/.config/captionear`, models in
-`~/.local/share/captionear/models`.
+**Where does it keep things?** On Linux, settings are in `~/.config/captionear` and models in
+`~/.local/share/captionear/models`. On Windows, they are in `%APPDATA%\captionear` and
+`%LOCALAPPDATA%\captionear\models`; the uninstaller asks whether to remove them.
 
 **Which languages can it translate into?** Arabic, Chinese, Czech, Dutch, English, French, German,
 Greek, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Korean, Norwegian, Polish,
@@ -110,6 +118,8 @@ Portuguese, Romanian, Russian, Spanish, Swedish, Thai, Turkish, Ukrainian and Vi
 Best model if you can, as Light makes more mistakes in some of them.
 
 ## Build
+
+### On Linux
 
 You need Git, a C++20 compiler, CMake 3.25, Ninja, `pkg-config`, `qt6-base-dev`, `qt6-l10n-tools`,
 `libpipewire-0.3-dev`, `libx11-dev`, `libxcomposite-dev` and `libvulkan-dev`. The versions in Ubuntu 24.04
@@ -126,6 +136,22 @@ To make the `.deb` and the AppImage, which needs only Docker, run `packaging/bui
 does the same for every change, and for a tag such as `v0.1.0` it also prepares a release, with the text
 from the [changelog](CHANGELOG.md).
 
+### On Windows
+
+You need Git, Visual Studio 2022 or later with **Desktop development with C++**, the
+[Vulkan SDK](https://vulkan.lunarg.com/sdk/home#windows), and [Qt 6](https://doc.qt.io/qt-6/get-and-install-qt.html)
+for MSVC 2022 64-bit. In the **x64 Native Tools Command Prompt** that comes with Visual Studio, with Qt's `bin`
+folder in the `PATH`:
+
+```bat
+cmake -S . -B build -G Ninja
+cmake --build build
+build\src\captionear
+```
+
+To make the installer and the `.zip`, get [Inno Setup](https://jrsoftware.org/isinfo.php) too, and in
+PowerShell 7 run `packaging\build-packages.ps1 -Qt C:\Qt\6.12.1\msvc2022_64`, with your own Qt folder.
+
 ## Contributing
 
 Bug reports and pull requests are welcome, especially results from AMD and Intel graphics.
@@ -141,7 +167,8 @@ tests/output_capture.sh
 ```
 
 The last three play speech and check what is heard. They need a speech model, `espeak-ng`,
-`pactl` and `pw-cat`. Run them one at a time.
+`pactl` and `pw-cat`. Run them one at a time. On Windows, there is one instead, for PowerShell 7:
+`tests\capture.ps1`. It plays aloud, unless you name another output that nobody hears.
 
 ## Licence
 

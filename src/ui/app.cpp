@@ -3,7 +3,7 @@
 #include "about.hpp"
 #include "autostart.hpp"
 #include "icons.hpp"
-#include "pipewire_capture.hpp"
+#include "audio_capture.hpp"
 #include "text.hpp"
 #include "translations.hpp"
 
@@ -34,9 +34,14 @@ namespace {
 constexpr int kMaxSourceWidth = 360;  // pixels, in the menu
 
 QString command_socket() {
+#ifdef Q_OS_WIN
+    // A name rather than a file, and shared by everyone who is logged in.
+    return QStringLiteral("captionear-") + qEnvironmentVariable("USERNAME");
+#else
     // The runtime folder is private to this user.
     const auto folder = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
     return folder + QStringLiteral("/captionear.sock");
+#endif
 }
 
 /// QMenu::clear() leaves submenus behind, so they'd pile up on every opening.
@@ -83,6 +88,7 @@ App::App()
     connect(&overlay_, &Overlay::close_wanted, this, [this] { set_on(false); });
     connect(&popup_menu_, &QMenu::aboutToShow, this, [this] { overlay_.set_menu_open(true); });
     connect(&popup_menu_, &QMenu::aboutToHide, this, [this] { overlay_.set_menu_open(false); });
+    close_when_clicked_elsewhere(popup_menu_);
     connect(&overlay_, &Overlay::source_menu_wanted, this, [this](QPoint position) {
         empty(popup_menu_);
         fill_source_menu(popup_menu_);
@@ -133,6 +139,7 @@ App::App()
     // Freshly installed icons aren't known to the desktop yet, so for now it
     // gets pictures instead.
     if (icons::install()) QTimer::singleShot(10'000, this, &App::refresh_tray);
+    icons::when_taskbar_changes(this, [this] { refresh_tray(); });
     if (!problem.isEmpty())
         tray_.showMessage(App::tr("%1 shortcut").arg(QStringLiteral(APP_NAME)), App::tr("%1 Choose another from the tray menu.").arg(problem));
     listen_for_commands();
@@ -354,7 +361,7 @@ void App::fill_source_menu(QMenu& menu) {
     captionear::Sources sources;
     bool reached = true;
     try {
-        sources = captionear::PipeWireCapture::list_sources();
+        sources = captionear::AudioCapture::list_sources();
     } catch (const std::exception&) {
         reached = false;
     }
@@ -501,7 +508,11 @@ void App::edit_shortcut() {
         const QKeySequence first = keys.isEmpty() ? QKeySequence() : QKeySequence(keys[0]);
         if (!first.isEmpty() && first[0].keyboardModifiers() == Qt::NoModifier &&
             !(first[0].key() >= Qt::Key_F1 && first[0].key() <= Qt::Key_F35)) {
+#ifdef Q_OS_WIN
+            problem_label->setText(tr("Add Ctrl, Alt or the Windows key, or you couldn't type that key any more."));
+#else
             problem_label->setText(tr("Add Ctrl, Alt or Super, or you couldn't type that key any more."));
+#endif
             return;
         }
         if (const auto problem = shortcut_.set(first); !problem.isEmpty()) {
@@ -520,6 +531,7 @@ bool App::send_to_running(const QByteArray& command) {
     QLocalSocket socket;
     socket.connectToServer(command_socket());
     if (!socket.waitForConnected(500)) return false;
+    let_others_come_forward();
     socket.write(command + '\n');
     return socket.waitForBytesWritten(500);
 }

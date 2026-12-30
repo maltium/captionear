@@ -69,9 +69,14 @@ bool complete(const std::filesystem::path& path, std::uint64_t size) {
 
 std::filesystem::path model_folder() {
     if (const char* folder = setting("CAPTIONEAR_MODELS")) return folder;
+#ifdef _WIN32
+    const char* local = setting("LOCALAPPDATA");
+    return std::filesystem::path(local ? local : ".") / "captionear" / "models";
+#else
     if (const char* data = setting("XDG_DATA_HOME")) return std::filesystem::path(data) / "captionear" / "models";
     const char* home = setting("HOME");
     return std::filesystem::path(home ? home : ".") / ".local/share/captionear/models";
+#endif
 }
 
 std::filesystem::path ModelFile::path() const {
@@ -114,6 +119,7 @@ TranslationModel usable(TranslationModel wanted) {
 }
 
 void use_own_gpu_cache() {
+#ifndef _WIN32  // there, the driver has no setting for it
     const char* cache = setting("XDG_CACHE_HOME");
     const char* home = setting("HOME");
     if (!cache && !home) return;
@@ -121,6 +127,7 @@ void use_own_gpu_cache() {
     std::error_code error;
     std::filesystem::create_directories(folder, error);
     if (!error) setenv("__GL_SHADER_DISK_CACHE_PATH", folder.c_str(), 0);  // 0: keep the user's own choice
+#endif
 }
 
 bool has_gpu() {

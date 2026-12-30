@@ -1,0 +1,4 @@
+# These run on Linux, also when the source folder is on Windows.
+*.sh text eol=lf
+packaging/AppRun text eol=lf
+packaging/Dockerfile text eol=lf

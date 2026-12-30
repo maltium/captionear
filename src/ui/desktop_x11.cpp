@@ -1,4 +1,4 @@
-#include "x11.hpp"
+#include "desktop.hpp"
 
 #include <QGuiApplication>
 #include <QSocketNotifier>
@@ -166,3 +166,8 @@ bool is_composited() {
     const auto name = QByteArray("_NET_WM_CM_S") + QByteArray::number(DefaultScreen(x11->display()));
     return XGetSelectionOwner(x11->display(), XInternAtom(x11->display(), name.constData(), False)) != 0;
 }
+
+void let_others_come_forward() {}
+
+/// An open menu gets all clicks and keys here.
+void close_when_clicked_elsewhere(QMenu&) {}

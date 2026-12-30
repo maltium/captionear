@@ -2,7 +2,7 @@
 
 #include "steadier.hpp"
 
-#include "pipewire_capture.hpp"
+#include "audio_capture.hpp"
 
 #include <atomic>
 #include <stdexcept>
@@ -159,12 +159,12 @@ std::optional<Problem> CaptionSession::serve(const Request& request, std::stop_t
     const auto on_links = [this](int count) {
         on_status_({count > 0 ? Status::Kind::listening : Status::Kind::waiting, {}});
     };
-    std::optional<PipeWireCapture> capture;
+    std::optional<AudioCapture> capture;
     bool reported = false;
     while (!stop.stop_requested()) {
         if (capture && capture->disconnected()) {
             capture.reset();
-            on_status_({Status::Kind::reconnecting, {TRANSLATABLE("Problem", "lost the connection to PipeWire"), {}}});
+            on_status_({Status::Kind::reconnecting, {TRANSLATABLE("Problem", "lost the connection to the PC's sound"), {}}});
             reported = true;
         }
         if (!capture) {

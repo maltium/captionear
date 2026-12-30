@@ -2,6 +2,7 @@
 #include "settings.hpp"
 
 #include <QCoreApplication>
+#include <QSettings>
 #include <QTemporaryDir>
 
 #include <iostream>
@@ -23,6 +24,7 @@ int failures = 0;
 int main(int argc, char** argv) {
     const QTemporaryDir folder;  // never the user's own settings
     qputenv("XDG_CONFIG_HOME", folder.path().toUtf8());
+    QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, folder.path());  // the same, on Windows
     QCoreApplication application(argc, argv);
 
     Settings settings = Settings::load();

@@ -2,6 +2,11 @@
 
 What changed in each version, newest first. The section for a version becomes the text of its release.
 
+## Unreleased
+
+- Captionear now also runs on Windows 10 (version 2004 or later) and Windows 11, with everything it
+  does on Linux. Get the installer, or the `.zip` to run it without installing
+
 ## 0.1.0
 
 The first version.

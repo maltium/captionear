@@ -60,7 +60,7 @@ WhisperEngine::WhisperEngine(const std::filesystem::path& model, bool use_gpu) {
     auto params = whisper_context_default_params();
     params.use_gpu = use_gpu;
     params.flash_attn = use_gpu;
-    context_.reset(whisper_init_from_file_with_params(model.c_str(), params));
+    context_.reset(whisper_init_from_file_with_params(model.string().c_str(), params));
     if (!context_) fail(TRANSLATABLE("Problem", "could not load the speech recognition model %1"), model.string());
     if (!use_gpu || !has_gpu()) window_ = kShortWindow;
     // Detecting a language uses the window of the last run, so there has to be one.
@@ -158,7 +158,7 @@ SpeechDetector::SpeechDetector(const std::filesystem::path& model) {
     auto params = whisper_vad_default_context_params();
     params.n_threads = 1;
     params.use_gpu = false;  // tiny model: the trip to the GPU would cost more
-    context_.reset(whisper_vad_init_from_file_with_params(model.c_str(), params));
+    context_.reset(whisper_vad_init_from_file_with_params(model.string().c_str(), params));
     if (!context_) fail(TRANSLATABLE("Problem", "could not load the speech detection model %1"), model.string());
     reset();  // whisper.cpp leaves its memory of earlier frames uninitialised
 }

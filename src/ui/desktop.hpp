@@ -7,9 +7,11 @@
 
 #include <memory>
 
+class QMenu;
 class QWidget;
 
-/// A keyboard shortcut that works whichever window is active (X11 only).
+/// A keyboard shortcut that works whichever window is active. On Linux, only
+/// with X11.
 class GlobalShortcut : public QObject {
     Q_OBJECT
 public:
@@ -38,3 +40,11 @@ void catch_mouse_only_in(const QWidget& window, const QRect& area);
 
 /// Whether windows can be see-through.
 [[nodiscard]] bool is_composited();
+
+/// Lets the copy of the program that is already running bring its windows to the
+/// front, now that the user has started it again.
+void let_others_come_forward();
+
+/// Closes this menu on a click in another program too, or on Escape. Our window
+/// is never the active one, and then Windows doesn't tell us about those.
+void close_when_clicked_elsewhere(QMenu& menu);

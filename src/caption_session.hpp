@@ -2,7 +2,7 @@
 
 #include "captioner.hpp"
 #include "models.hpp"
-#include "pipewire_capture.hpp"
+#include "audio_capture.hpp"
 #include "problem.hpp"
 #include "translator.hpp"
 

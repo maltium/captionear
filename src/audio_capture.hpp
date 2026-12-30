@@ -22,7 +22,7 @@ struct AppInfo {
 };
 
 struct MicrophoneInfo {
-    std::string name;   // PipeWire's own, which stays the same
+    std::string name;   // the system's own, which stays the same
     std::string label;  // for people
 };
 
@@ -31,30 +31,31 @@ struct Sources {
     std::vector<MicrophoneInfo> microphones;
 };
 
-/// Listens to an app, the whole system or a microphone through PipeWire.
+/// Listens to an app, the whole system or a microphone: through PipeWire on
+/// Linux, through WASAPI on Windows.
 ///
 /// The target is an app *name*, not a single stream. Apps close and reopen
 /// their streams on every track change or seek, so each new stream from the
-/// app is linked as it appears. Likewise the system target is the default output
+/// app is picked up as it appears. Likewise the system target is the default output
 /// plus any other that something plays to, whatever those are at the moment, and
 /// the default microphone is followed when it changes. If the
 /// target isn't there we wait: this never falls back to other audio, and never
 /// opens a microphone unless that is the target.
-class PipeWireCapture {
+class AudioCapture {
 public:
     using AudioCallback = std::function<void(std::span<const float>)>;
     /// Number of streams currently being listened to.
     using LinkCallback = std::function<void(int)>;
 
-    /// Callbacks run on the PipeWire thread. Throws std::runtime_error if
-    /// PipeWire can't be reached.
-    PipeWireCapture(CaptureTarget target, AudioCallback on_audio, LinkCallback on_links = {});
-    ~PipeWireCapture();
+    /// Callbacks run on a thread of its own. Throws std::runtime_error if the
+    /// system's sound service can't be reached.
+    AudioCapture(CaptureTarget target, AudioCallback on_audio, LinkCallback on_links = {});
+    ~AudioCapture();
 
-    PipeWireCapture(const PipeWireCapture&) = delete;
-    PipeWireCapture& operator=(const PipeWireCapture&) = delete;
+    AudioCapture(const AudioCapture&) = delete;
+    AudioCapture& operator=(const AudioCapture&) = delete;
 
-    /// True once the connection to PipeWire has been lost.
+    /// True once the connection to that service has been lost.
     [[nodiscard]] bool disconnected() const;
 
     /// What there is to listen to right now.

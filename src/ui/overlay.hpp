@@ -72,6 +72,7 @@ private:
     void update_layout();
     void update_input();
     void update_backdrop();
+    void cover_backdrop();
     [[nodiscard]] QPoint default_anchor() const;
     [[nodiscard]] QSize window_size(const QSize& content, const QRect& screen);
     void paint_shadow(QPainter& painter, const QRect& box);

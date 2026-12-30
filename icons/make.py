@@ -1,5 +1,5 @@
 """Makes the app's icons. Run with a Python that has cairo and Rsvg."""
-import sys, pathlib, cairo, gi
+import sys, pathlib, struct, cairo, gi
 gi.require_version("Rsvg", "2.0")
 from gi.repository import Rsvg
 
@@ -46,7 +46,18 @@ def png(text, size, path):
     Rsvg.Handle.new_from_data(text.encode()).render_document(cairo.Context(surface), area)
     surface.write_to_png(str(path))
 
+def ico(sizes, path):
+    """Windows' own format: the same pictures in one file."""
+    pictures = [(size, (here / f"captionear-{size}.png").read_bytes()) for size in sizes]
+    data = struct.pack("<3H", 0, 1, len(pictures))
+    offset = len(data) + 16 * len(pictures)
+    for size, picture in pictures:
+        data += struct.pack("<4B2H2I", size % 256, size % 256, 0, 0, 1, 32, len(picture), offset)
+        offset += len(picture)
+    path.write_bytes(data + b"".join(picture for _, picture in pictures))
+
 for name, text in files.items():
     (here / f"{name}.svg").write_text(text)
     for size in (16, 22, 24, 32, 48) + ((64, 128, 256) if name == "captionear" else ()):
         png(small if name == "captionear" and size <= 24 else text, size, here / f"{name}-{size}.png")
+ico((16, 24, 32, 48, 64, 128, 256), here / "captionear.ico")

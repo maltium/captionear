@@ -2,7 +2,7 @@
 
 #include "captioner.hpp"
 #include "models.hpp"
-#include "pipewire_capture.hpp"
+#include "audio_capture.hpp"
 
 #include <QKeySequence>
 #include <QPoint>
@@ -11,7 +11,8 @@
 
 #include <optional>
 
-/// What the user has chosen, kept in ~/.config/captionear/captionear.conf.
+/// What the user has chosen, kept in ~/.config/captionear/captionear.conf,
+/// or %APPDATA%\captionear\captionear.ini on Windows.
 struct Settings {
     enum class Translation { off, translated_only, with_original };
 

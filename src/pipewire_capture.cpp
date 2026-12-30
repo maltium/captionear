@@ -1,4 +1,4 @@
-#include "pipewire_capture.hpp"
+#include "audio_capture.hpp"
 
 #include "audio_buffer.hpp"
 #include "problem.hpp"
@@ -136,7 +136,7 @@ std::string json_name(std::string_view json) {
 
 // Everything below the loop is only touched on the loop thread or with the
 // loop locked. Member order matters: things are destroyed bottom to top.
-struct PipeWireCapture::Impl {
+struct AudioCapture::Impl {
     AudioCallback on_audio;
     LinkCallback on_links;
     CaptureTarget target;
@@ -626,14 +626,14 @@ struct PipeWireCapture::Impl {
     }
 };
 
-PipeWireCapture::PipeWireCapture(CaptureTarget target, AudioCallback on_audio, LinkCallback on_links)
+AudioCapture::AudioCapture(CaptureTarget target, AudioCallback on_audio, LinkCallback on_links)
     : impl_(std::make_unique<Impl>(std::move(target), std::move(on_audio), std::move(on_links), true)) {}
 
-PipeWireCapture::~PipeWireCapture() = default;
+AudioCapture::~AudioCapture() = default;
 
-bool PipeWireCapture::disconnected() const { return impl_->lost; }
+bool AudioCapture::disconnected() const { return impl_->lost; }
 
-Sources PipeWireCapture::list_sources() {
+Sources AudioCapture::list_sources() {
     const Impl impl({}, {}, {}, false);
     const LoopLock lock(impl.loop.get());
     std::map<std::string, int> counts;

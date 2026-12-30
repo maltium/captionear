@@ -114,7 +114,10 @@ TranslationEngine::TranslationEngine(const std::filesystem::path& model, bool us
     if (use_gpu) require_gpu_memory(model, kWorkingMemory);
     auto model_params = llama_model_default_params();
     model_params.n_gpu_layers = use_gpu ? -1 : 0;
-    impl_->model.reset(llama_model_load_from_file(model.c_str(), model_params));
+#ifdef _WIN32
+    model_params.load_mode = LLAMA_LOAD_MODE_NONE;  // a file that is mapped into memory can't be removed there
+#endif
+    impl_->model.reset(llama_model_load_from_file(model.string().c_str(), model_params));
     if (!impl_->model) throw Failure(TRANSLATABLE("Problem", "could not load the translation model %1"), model.string());
     impl_->vocab = llama_model_get_vocab(impl_->model.get());
     if (const char* chat = llama_model_chat_template(impl_->model.get(), nullptr)) impl_->chat_template = chat;

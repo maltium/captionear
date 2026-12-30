@@ -32,7 +32,9 @@ constexpr std::array kCredits{
     Credit{"Silero VAD", "https://github.com/snakers4/silero-vad", QT_TRANSLATE_NOOP("About", "noticing when someone speaks"), "MIT"},
     Credit{"whisper.cpp", "https://github.com/ggml-org/whisper.cpp", QT_TRANSLATE_NOOP("About", "running the speech models"), "MIT"},
     Credit{"llama.cpp", "https://github.com/ggml-org/llama.cpp", QT_TRANSLATE_NOOP("About", "running the translation model"), "MIT"},
+#ifndef Q_OS_WIN  // there, Windows itself does that
     Credit{"PipeWire", "https://pipewire.org", QT_TRANSLATE_NOOP("About", "listening to apps"), "MIT"},
+#endif
     Credit{"Qt", "https://www.qt.io", QT_TRANSLATE_NOOP("About", "windows and menus"), "LGPL 3"},
 };
 

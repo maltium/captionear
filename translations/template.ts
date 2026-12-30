@@ -325,6 +325,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Add Ctrl, Alt or the Windows key, or you couldn&apos;t type that key any more.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Add Ctrl, Alt or Super, or you couldn&apos;t type that key any more.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -758,7 +762,7 @@
 <context>
     <name>Problem</name>
     <message>
-        <source>lost the connection to PipeWire</source>
+        <source>lost the connection to the PC&apos;s sound</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -847,6 +851,10 @@
     </message>
     <message>
         <source>the graphics card&apos;s memory is full (this needs %1 free). Close other programs that use it, or choose a smaller model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>could not reach the Windows sound service</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

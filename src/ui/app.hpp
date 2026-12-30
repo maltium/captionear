@@ -4,7 +4,7 @@
 #include "models_window.hpp"
 #include "overlay.hpp"
 #include "settings.hpp"
-#include "x11.hpp"
+#include "desktop.hpp"
 
 #include <QLocalServer>
 #include <QMenu>

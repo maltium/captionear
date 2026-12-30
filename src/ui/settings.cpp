@@ -16,6 +16,12 @@ constexpr std::array kModelNames{"best", "light"};  // in the order of captionea
 constexpr std::array kSpeechNames{"best", "small", "base"};  // in the order of captionear::SpeechModel
 constexpr std::array kPaceNames{"fast", "steady", "sentences"};  // in the order of captionear::Pace
 
+#ifdef Q_OS_WIN
+constexpr auto kFormat = QSettings::IniFormat;  // a file there too, rather than the registry
+#else
+constexpr auto kFormat = QSettings::NativeFormat;
+#endif
+
 }  // namespace
 
 QString language_name(const QString& code) {
@@ -33,7 +39,7 @@ QStringList language_codes() {
 }
 
 Settings Settings::load() {
-    const QSettings file(QStringLiteral("captionear"), QStringLiteral("captionear"));
+    const QSettings file(kFormat, QSettings::UserScope, QStringLiteral("captionear"), QStringLiteral("captionear"));
     Settings s;
     using Kind = captionear::CaptureTarget::Kind;
     if (const auto app = file.value("app").toString(); !app.isEmpty()) s.source = {Kind::app, app.toStdString()};
@@ -65,7 +71,7 @@ Settings Settings::load() {
 }
 
 void Settings::save() const {
-    QSettings file(QStringLiteral("captionear"), QStringLiteral("captionear"));
+    QSettings file(kFormat, QSettings::UserScope, QStringLiteral("captionear"), QStringLiteral("captionear"));
     const auto name = QString::fromStdString(source.name);
     const bool microphone = source.kind == captionear::CaptureTarget::Kind::microphone;
     file.setValue("app", microphone ? QString() : name);

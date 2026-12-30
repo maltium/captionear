@@ -1,23 +1,19 @@
 // Terminal captions: the first front end for the caption engine.
+#include "audio_capture.hpp"
 #include "caption_session.hpp"
+#include "console.hpp"
 #include "languages.hpp"
-#include "pipewire_capture.hpp"
 #include "steadier.hpp"
 #include "wav.hpp"
 
-#include <sys/ioctl.h>
-#include <unistd.h>
-
 #include <algorithm>
 #include <atomic>
-#include <csignal>
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
 #include <memory>
 #include <mutex>
 #include <optional>
-#include <pthread.h>
 #include <string>
 #include <thread>
 
@@ -100,7 +96,7 @@ Options parse(int argc, char** argv) {
 /// Draws the draft in place and prints finished lines above it.
 class Terminal {
 public:
-    Terminal(bool drafts, bool timing) : drafts_(drafts), timing_(timing), live_(isatty(STDOUT_FILENO) != 0 && !drafts) {}
+    Terminal(bool drafts, bool timing) : drafts_(drafts), timing_(timing), live_(console::is_terminal() && !drafts) {}
 
     void show(const Caption& caption) {
         const std::lock_guard lock(mutex_);
@@ -109,7 +105,7 @@ public:
             if (!caption.text.empty()) std::cout << caption.text << timing(caption) << '\n';
         } else if (live_) {
             // Keep the end in view. Settled words normal, changing words dim.
-            const auto visible = tail(caption.text, width() - 1);
+            const auto visible = tail(caption.text, console::width() - 1);
             const auto hidden = caption.text.size() - visible.size();
             const auto stable = caption.stable > hidden ? caption.stable - hidden : 0;
             std::cout << visible.substr(0, stable) << "\033[2m" << visible.substr(stable) << "\033[0m";
@@ -133,20 +129,10 @@ private:
         if (c.is_final) text += ", delay " + std::to_string(c.delay.count()) + " ms";
         return text + "]";
     }
-    static std::size_t width() {
-        winsize size{};
-        return ioctl(STDOUT_FILENO, TIOCGWINSZ, &size) == 0 && size.ws_col > 10 ? size.ws_col : 80;
-    }
 
     std::mutex mutex_;
     const bool drafts_, timing_, live_;
 };
-
-/// Waits for Ctrl+C or SIGTERM. True if one arrived before the timeout.
-bool wait_for_quit(const sigset_t& signals, std::chrono::milliseconds timeout) {
-    const timespec time{timeout.count() / 1000, (timeout.count() % 1000) * 1'000'000};
-    return sigtimedwait(&signals, nullptr, &time) > 0;
-}
 
 bool have_models(const Models& models) {
     std::error_code error;
@@ -156,7 +142,7 @@ bool have_models(const Models& models) {
 }
 
 /// Captions a recording as if it were playing now.
-int caption_file(const Options& options, Terminal& terminal, const sigset_t& signals) {
+int caption_file(const Options& options, Terminal& terminal) {
     const auto samples = read_wav(options.file);
     terminal.status("loading model");
     WhisperEngine engine(options.models.whisper, options.models.use_gpu);
@@ -195,11 +181,11 @@ int caption_file(const Options& options, Terminal& terminal, const sigset_t& sig
         audio.push(std::span(samples).subspan(i, std::min(chunk, samples.size() - i)));
         due += std::chrono::milliseconds(20);
         const auto left = std::chrono::duration_cast<std::chrono::milliseconds>(due - std::chrono::steady_clock::now());
-        if (wait_for_quit(signals, std::max(left, std::chrono::milliseconds(0)))) return 0;
+        if (console::wait_for_quit(std::max(left, std::chrono::milliseconds(0)))) return 0;
     }
     audio.close();
     while (!captioner.done() || (translator && !translator->idle())) {
-        if (wait_for_quit(signals, std::chrono::milliseconds(50))) return 0;
+        if (console::wait_for_quit(std::chrono::milliseconds(50))) return 0;
     }
     return failed ? 1 : 0;
 }
@@ -207,7 +193,7 @@ int caption_file(const Options& options, Terminal& terminal, const sigset_t& sig
 int run(int argc, char** argv) {
     const auto options = parse(argc, argv);
     if (options.list) {
-        const auto [apps, microphones] = PipeWireCapture::list_sources();
+        const auto [apps, microphones] = AudioCapture::list_sources();
         if (apps.empty()) std::cout << "No app has audio open right now.\n";
         for (const auto& app : apps)
             std::cout << app.name << (app.streams > 1 ? " (" + std::to_string(app.streams) + " streams)" : "") << '\n';
@@ -218,15 +204,10 @@ int run(int argc, char** argv) {
 
     if (!have_models(options.models)) return 1;
 
-    // Blocked before any thread starts, so only wait_for_quit() receives them.
-    sigset_t signals;
-    sigemptyset(&signals);
-    sigaddset(&signals, SIGINT);
-    sigaddset(&signals, SIGTERM);
-    pthread_sigmask(SIG_BLOCK, &signals, nullptr);
+    console::catch_quit();
 
     Terminal terminal(options.drafts, options.timing);
-    if (!options.file.empty()) return caption_file(options, terminal, signals);
+    if (!options.file.empty()) return caption_file(options, terminal);
 
     const bool microphone = options.source.kind == CaptureTarget::Kind::microphone;
     const std::string source = !options.source.name.empty() ? options.source.name : microphone ? "the default microphone" : "all audio";
@@ -258,7 +239,7 @@ int run(int argc, char** argv) {
         });
     session.start({options.source, options.language, options.translate_into, options.pace});
     while (!failed) {
-        if (!wait_for_quit(signals, std::chrono::milliseconds(200))) continue;
+        if (!console::wait_for_quit(std::chrono::milliseconds(200))) continue;
         if (loading) std::_Exit(130);  // can't be interrupted, and nothing needs saving
         return 0;
     }
@@ -269,6 +250,7 @@ int run(int argc, char** argv) {
 
 int main(int argc, char** argv) {
     captionear::use_own_gpu_cache();
+    console::prepare();
     try {
         return run(argc, argv);
     } catch (const std::exception& error) {

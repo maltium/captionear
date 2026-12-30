@@ -112,7 +112,7 @@ void test_failures() {
     { Fixture f; f.sha256[0] = f.sha256[0] == 'a' ? 'b' : 'a'; f.run();
       CHECK(f.failure.contains("damaged")); CHECK(!f.file().installed()); CHECK(!QFile::exists(f.path("test.bin.part"))); }
     { Fixture f; f.server.status = 404; f.run(); CHECK(f.failure.contains("404")); CHECK(!f.file().installed()); CHECK(!f.downloader.active()); }
-    { Fixture f; QDir().mkpath(f.folder.filePath("models")); QFile::setPermissions(f.folder.filePath("models"), QFile::ReadOwner | QFile::ExeOwner);
+    { Fixture f; QDir().mkpath(f.path("test.bin.part"));  // a folder is in the way
       f.run(); CHECK(f.failure.contains("write")); }
 }
 

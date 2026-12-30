@@ -187,6 +187,8 @@ void Backdrop::set_area(const QRect& area) {
     refresh();
 }
 
+void Backdrop::set_covered(const QRect&) {}  // the picture is only drawn where it's needed
+
 void Backdrop::refresh() {
     const QRect wide = area_.adjusted(-kMargin, -kMargin, kMargin, kMargin);
     if (!impl_->scanned.isValid() || impl_->scanned.hasExpired(kRescanMs) || impl_->scanned_area != wide)

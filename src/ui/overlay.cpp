@@ -1,6 +1,6 @@
 #include "overlay.hpp"
 
-#include "x11.hpp"
+#include "desktop.hpp"
 
 #include <QContextMenuEvent>
 #include <QCursor>
@@ -40,7 +40,11 @@ constexpr double kShadowBlur = 9.0;     // standard deviation
 constexpr double kShadowDarkness = 0.35;
 
 QFont caption_font(int size) {
+#ifdef Q_OS_WIN
+    QFont font(QStringLiteral("Segoe UI"));
+#else
     QFont font(QStringLiteral("Noto Sans"));
+#endif
     font.setPixelSize(size);
     font.setWeight(QFont::Medium);
     return font;
@@ -230,6 +234,7 @@ Overlay::Overlay()
     slide_.setEasingCurve(QEasingCurve::OutCubic);
     connect(&slide_, &QVariantAnimation::valueChanged, this, [this] {
         place_controls();
+        cover_backdrop();
         update();
     });
 
@@ -502,6 +507,11 @@ void Overlay::update_layout() {
 void Overlay::update_backdrop() {
     const bool wanted = settings_.glass && isVisible() && !resting_ && !box_.isEmpty();
     backdrop_.set_area(wanted ? box_.translated(geometry().topLeft()) : QRect());
+    cover_backdrop();
+}
+
+void Overlay::cover_backdrop() {
+    backdrop_.set_covered(box_.adjusted(0, to_go().box_grew, 0, 0).translated(geometry().topLeft()));
 }
 
 void Overlay::update_input() {
@@ -520,7 +530,7 @@ void Overlay::paint_shadow(QPainter& painter, const QRect& box) {
     QPainterPath around;
     around.addRect(rect());
     QPainterPath inside;
-    inside.addRoundedRect(QRectF(box).adjusted(1, 1, -1, -1), 13, 13);
+    inside.addRoundedRect(QRectF(box).adjusted(1, 1, -1, -1), Backdrop::kRadius - 1, Backdrop::kRadius - 1);
     painter.save();
     painter.setClipPath(around - inside);
     painter.drawImage(box.topLeft() + QPoint(-kShadowMargin, kShadowDrop - kShadowMargin), shadow_);
@@ -530,6 +540,11 @@ void Overlay::paint_shadow(QPainter& painter, const QRect& box) {
 void Overlay::paintEvent(QPaintEvent*) {
     if (box_.isEmpty()) return;
     QPainter painter(this);
+#ifdef Q_OS_WIN
+    // The mouse falls through where nothing at all is drawn, such as between the
+    // box and the buttons.
+    if (controls_->isVisibleTo(this)) painter.fillRect(content_.translated(-geometry().topLeft()), QColor(0, 0, 0, 1));
+#endif
     painter.setRenderHint(QPainter::Antialiasing);
     if (resting_) {
         // Almost invisible, but the mouse only reaches what is drawn at all.
@@ -544,14 +559,16 @@ void Overlay::paintEvent(QPaintEvent*) {
     const auto slide = to_go();
     const auto box = box_.adjusted(0, slide.box_grew, 0, 0);  // as far as it has grown
     paint_shadow(painter, box);
-    if (const auto& glass = backdrop_.image(); !glass.isNull()) {
+    if (const auto& glass = backdrop_.image(); !glass.isNull() || backdrop_.drawn_by_system()) {
         QPainterPath shape;
-        shape.addRoundedRect(QRectF(box).adjusted(0.5, 0.5, -0.5, -0.5), 14, 14);
-        painter.setRenderHint(QPainter::SmoothPixmapTransform);
-        QBrush blurred(glass);
-        blurred.setTransform(QTransform::fromTranslate(box_.x(), box_.y())
-                                 .scale(double(box_.width()) / glass.width(), double(box_.height()) / glass.height()));
-        painter.fillPath(shape, blurred);
+        shape.addRoundedRect(QRectF(box).adjusted(0.5, 0.5, -0.5, -0.5), Backdrop::kRadius, Backdrop::kRadius);
+        if (!glass.isNull()) {
+            painter.setRenderHint(QPainter::SmoothPixmapTransform);
+            QBrush blurred(glass);
+            blurred.setTransform(QTransform::fromTranslate(box_.x(), box_.y())
+                                     .scale(double(box_.width()) / glass.width(), double(box_.height()) / glass.height()));
+            painter.fillPath(shape, blurred);
+        }
         // Dark enough for white text to stay readable over a white page.
         painter.fillPath(shape, QColor(14, 15, 18, 140));
         painter.strokePath(shape, QPen(QColor(255, 255, 255, 48), 1));

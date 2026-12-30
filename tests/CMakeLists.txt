@@ -14,3 +14,8 @@ if(CAPTIONEAR_GUI)
   target_link_libraries(settings_tests PRIVATE captionear_core Qt6::Gui)
   add_test(NAME settings COMMAND settings_tests)
 endif()
+
+if(WIN32)
+  add_executable(play_wav play_wav.cpp)  # for capture.ps1
+  target_link_libraries(play_wav PRIVATE captionear_core ole32)
+endif()
