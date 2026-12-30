@@ -6,7 +6,7 @@
 <b>Private and offline: it runs entirely on your own computer.</b></p>
 
 <p align="center">
-<img alt="Version 0.1.0" src="https://img.shields.io/badge/version-v0.1.0-007ec6">
+<img alt="Version 0.2.0" src="https://img.shields.io/badge/version-v0.2.0-007ec6">
 <img alt="C++20" src="https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus&logoColor=white">
 <img alt="Qt 6" src="https://img.shields.io/badge/Qt-6-41cd52?logo=qt&logoColor=white">
 <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-5a9e1b"></a>

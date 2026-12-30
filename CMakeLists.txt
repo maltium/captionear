@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.25)
 if(NOT CMAKE_BUILD_TYPE)  # before project(), which picks Debug on Windows
   set(CMAKE_BUILD_TYPE Release CACHE STRING "Kind of build" FORCE)
 endif()
-project(captionear VERSION 0.1.0 LANGUAGES C CXX)
+project(captionear VERSION 0.2.0 LANGUAGES C CXX)
 set(APP_NAME "Captionear")  # what people see; files and folders keep the project's name
 
 set(CMAKE_CXX_STANDARD 20)
